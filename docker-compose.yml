@@ -1,0 +1,26 @@
+services:
+  deepfake-detector:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: deepfake-detector:latest
+    container_name: deepfake-detector-app
+    ports:
+      - "8501:8501"
+    volumes:
+      # Mount pre-trained checkpoints and reports read-only from host
+      - ./outputs/checkpoints:/app/outputs/checkpoints:ro
+      - ./outputs/reports:/app/outputs/reports:ro
+    environment:
+      - DFD_MAX_UPLOAD_MB=50
+      - OMP_NUM_THREADS=2
+      - TORCH_NUM_THREADS=2
+      # Optional: set either URL or HF Hub repo ID to auto-download weights at startup
+      # - DFD_CHECKPOINT_URL=https://example.com/xception_best.pt
+      # - DFD_HF_REPO_ID=your-username/deepfake-detector-weights
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    restart: unless-stopped
+

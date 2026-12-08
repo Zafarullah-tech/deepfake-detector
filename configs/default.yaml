@@ -1,0 +1,152 @@
+# ============================================================
+# Deepfake Face Detection - default configuration
+# Override with:  python scripts/train_cnn.py --config configs/default.yaml \
+#                   --set training.epochs=5 model.name=xception
+# ============================================================
+
+project:
+  name: deepfake-detector
+  seed: 42
+  deterministic: true          # slower but reproducible (cudnn.deterministic)
+
+paths:                         # relative paths resolve from the project root
+  data_raw: data/raw
+  data_interim: data/interim
+  data_processed: data/processed
+  metadata_csv: data/processed/metadata.csv
+  checkpoints: outputs/checkpoints
+  logs: outputs/logs
+  figures: outputs/figures
+  reports: outputs/reports
+
+# Auto-applied when running on Colab/Kaggle (detected at runtime).
+# Edit the Drive folder to match yours.
+environments:
+  colab:
+    paths:
+      data_raw: /content/drive/MyDrive/deepfake/data/raw
+      data_interim: /content/drive/MyDrive/deepfake/data/interim
+      data_processed: /content/drive/MyDrive/deepfake/data/processed
+      metadata_csv: /content/drive/MyDrive/deepfake/data/processed/metadata.csv
+      checkpoints: /content/drive/MyDrive/deepfake/outputs/checkpoints
+      logs: /content/drive/MyDrive/deepfake/outputs/logs
+  kaggle:
+    paths:
+      data_raw: /kaggle/input
+      data_interim: /kaggle/working/interim
+      data_processed: /kaggle/working/processed
+      metadata_csv: /kaggle/working/processed/metadata.csv
+      checkpoints: /kaggle/working/checkpoints
+      logs: /kaggle/working/logs
+      figures: /kaggle/working/figures
+      reports: /kaggle/working/reports
+
+data:
+  datasets: [faceforensics, celebdf, dfdc]   # also available: rvf140k, custom
+  compression: c23             # FaceForensics++ compression level
+  frames_per_video: 30
+  crop_size: 299               # saved crop size (px). 299 serves both models: Phase 3 resizes
+                               # to model.<name>.image_size at load time (224 for EfficientNet-B0).
+  face_detector: mtcnn         # mtcnn | mediapipe | opencv (Haar, CPU fallback) | fullframe (debug)
+  face_margin: 0.25            # fraction of the face box added on EACH side (0.25 -> 1.5x box)
+  min_face_size: 60            # px, measured in the ORIGINAL frame; smaller faces are ignored
+  max_videos_per_class: null   # e.g. 200 -> at most 200 real + 200 fake videos PER DATASET
+  split: {train: 0.70, val: 0.15, test: 0.15}   # split by VIDEO / identity group, never by frame
+  num_workers: 4               # DataLoader workers (training)
+  pin_memory: true
+
+  # Folder names inside paths.data_raw (override on Kaggle, e.g. dfdc: deepfake-detection-challenge)
+  dataset_dirs:
+    faceforensics: FaceForensics++
+    celebdf: Celeb-DF-v2
+    dfdc: DFDC
+    rvf140k: 140k-real-and-fake-faces
+    custom: custom
+  # How each dataset is split:  split = group-stratified 70/15/15 | test_only = all test
+  #                             official = use the dataset's own train/valid/test folders
+  dataset_roles:
+    faceforensics: split
+    celebdf: test_only         # cross-dataset evaluation only
+    dfdc: split
+    rvf140k: official
+    custom: split
+  faceforensics:
+    methods: [Deepfakes, Face2Face, FaceSwap, NeuralTextures]   # optional: FaceShifter, DeepFakeDetection
+    real_sources: [youtube]                                     # optional: actors (DeepFakeDetection reals)
+  celebdf:
+    official_test_list_only: false   # true -> keep only videos in List_of_testing_videos.txt
+
+  preprocess:
+    num_workers: 4             # extraction PROCESSES (1 = run in the main process, can use the GPU)
+    detector_device: auto      # auto | cuda | cpu  (multi-process runs always use cpu)
+    detector_min_face_size: 20 # detector-internal minimum (px in the downscaled detection image)
+    detect_max_side: 960       # downscale frames for detection only; crops come from full resolution
+    min_confidence: 0.90       # detector score threshold
+    mtcnn_thresholds: [0.6, 0.7, 0.7]
+    jpeg_quality: 95
+    seek_window: 5             # frames to search around an unreadable target frame
+    min_faces_per_video: 5     # videos with fewer face crops are dropped from metadata.csv
+    assume_cropped_images: true  # image datasets: if no face is found, use the whole image
+    retry_failed: true         # re-run videos that failed on a previous run
+
+model:
+  name: efficientnet_b0        # efficientnet_b0 | xception
+  pretrained: true
+  num_classes: 1               # binary classification (1 logit for BCEWithLogitsLoss)
+  dropout: 0.3
+  image_size: 224              # 224 for efficientnet_b0, 299 for xception
+  freeze_backbone: false
+  temporal:
+    type: gru                  # gru | lstm
+    hidden_size: 256
+    num_layers: 2
+    bidirectional: true
+    dropout: 0.3
+    sequence_length: 30
+
+training:
+  epochs: 20
+  batch_size: 32
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  loss: bce                    # bce | focal
+  optimizer: adamw             # adamw | adam | sgd
+  scheduler: cosine            # cosine | onecycle | step
+  warmup_epochs: 2
+  mixed_precision: true        # torch.cuda.amp
+  gradient_clip_norm: 1.0
+  early_stopping:
+    patience: 5
+    metric: val_auc
+    mode: max
+  two_stage:
+    enabled: true
+    stage1_epochs: 3           # train head only
+    stage2_lr: 0.00001         # fine-tune full model
+
+augmentation:
+  image_size: 224
+  horizontal_flip_prob: 0.5
+  jpeg_compression_prob: 0.4
+  jpeg_quality_range: [40, 90]
+  gaussian_blur_prob: 0.3
+  blur_limit: 5
+  color_jitter_prob: 0.4
+  brightness_contrast_prob: 0.4
+  rotation_limit: 15
+  downscale_prob: 0.2
+  downscale_scale_range: [0.5, 0.9]
+  normalize:
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+
+inference:
+  default_model: efficientnet_b0
+  threshold: 0.50
+  confidence_calibration:
+    temperature: 1.0
+  max_video_size_mb: 100
+  sample_frames: 30
+  allowed_extensions:
+    image: [jpg, jpeg, png, webp]
+    video: [mp4, avi, mov, mkv]

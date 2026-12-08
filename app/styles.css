@@ -1,0 +1,64 @@
+/* app/styles.css */
+
+/* Dark navy background */
+body {
+    background-color: #001F3F;
+    color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Primary accent – electric cyan */
+[data-testid="stHeader"] {
+    background-color: #001F3F !important;
+}
+
+.stButton > button {
+    background-color: #00FFFF; /* electric cyan */
+    color: #001F3F;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+}
+
+.stButton > button:hover {
+    background-color: #00e6e6;
+}
+
+/* Card styling */
+.card {
+    background: #003366;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Verdict badge colors */
+.badge-authentic { background-color: #28a745; color: #fff; }
+.badge-manipulated { background-color: #dc3545; color: #fff; }
+.badge-uncertain { background-color: #ffb300; color: #fff; }
+
+/* Footer */
+.footer {
+    text-align: center;
+    font-size: 0.85rem;
+    opacity: 0.7;
+    margin-top: 2rem;
+    color: #bbb;
+}
+
+/* Download button */
+.download-btn {
+    background-color: #00FFFF;
+    color: #001F3F;
+    border: none;
+    border-radius: 8px;
+    padding: 0.4rem 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.download-btn:hover {
+    background-color: #00e6e6;
+}

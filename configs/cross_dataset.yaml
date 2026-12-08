@@ -1,0 +1,19 @@
+# Cross‑dataset evaluation configuration
+# Define external test sets to evaluate on. Adjust the keys and split names to match the
+# datasets you have added under src/data/dataloaders (each should provide a metadata.csv).
+
+datasets:
+  cross:
+    # Logical name -> split name used by the loader
+    celeba_df: test
+    dfdc: test
+
+paths:
+  checkpoints: outputs/checkpoints
+  reports: outputs/reports
+  figures: outputs/figures
+
+model: {}
+
+training:
+  batch_size: 64

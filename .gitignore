@@ -1,0 +1,44 @@
+# Data (large, never commit)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# Outputs
+outputs/checkpoints/*
+outputs/logs/*
+outputs/figures/*
+outputs/reports/*
+!outputs/**/.gitkeep
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Environments
+venv/
+.venv/
+env/
+.env
+
+# Notebooks / IDE / OS
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Misc
+runs/
+wandb/
+*.log
