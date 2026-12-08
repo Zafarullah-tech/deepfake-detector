@@ -12,8 +12,9 @@ Pillow>=11.0.0
 opencv-python-headless>=4.9.0
 albumentations>=1.4.0
 grad-cam>=1.5.0
-# NOTE: facenet-pytorch is installed with --no-deps to prevent pip backtracking on Python 3.13:
-# pip install facenet-pytorch --no-deps
+# NOTE: facenet-pytorch installs directly on Python <= 3.12 (including Streamlit Cloud);
+# on Python 3.13 install manually with: pip install facenet-pytorch --no-deps
+facenet-pytorch==2.6.0; python_version < "3.13"
 
 # --- Optional Vision Backend (MediaPipe: Python <= 3.12) ---
 mediapipe>=0.10.14; python_version < "3.13"
