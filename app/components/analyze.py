@@ -70,7 +70,7 @@ def render_analyze_tab() -> None:
     if is_video:
         st.video(uploaded)
     else:
-        st.image(uploaded, caption="Uploaded image", use_container_width=True)
+        st.image(uploaded, caption="Uploaded image", width="stretch")
 
     if st.button("Analyze", type="primary", key="analyze_btn"):
         with st.spinner("Running inference..."):
@@ -132,7 +132,7 @@ def render_analyze_tab() -> None:
                         )
                         threshold = st.session_state.get("threshold", 0.5)
                         fig.add_hline(y=threshold, line_dash="dash", line_color="red")
-                        st.plotly_chart(fig, use_container_width=True)
+                        st.plotly_chart(fig, width="stretch")
 
                     # Explainability: Face crops and Grad-CAM Heatmaps
                     if st.session_state.get("show_gradcam", True) and report.get("heatmaps"):
@@ -146,13 +146,13 @@ def render_analyze_tab() -> None:
                                     st.image(
                                         crops[i],
                                         caption=f"Face Crop #{i+1}",
-                                        use_container_width=True,
+                                        width="stretch",
                                     )
                             with c2:
                                 st.image(
                                     heatmaps[i],
                                     caption=f"Grad-CAM Heatmap #{i+1}",
-                                    use_container_width=True,
+                                    width="stretch",
                                 )
 
                 # Download report

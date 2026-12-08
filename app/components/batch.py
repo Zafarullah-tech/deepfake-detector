@@ -125,7 +125,7 @@ def render_batch_tab() -> None:
         import pandas as pd
 
         df = pd.DataFrame(results)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width="stretch")
 
         csv_data = df.to_csv(index=False).encode("utf-8")
         st.download_button(

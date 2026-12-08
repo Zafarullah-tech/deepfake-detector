@@ -45,7 +45,7 @@ def render_model_insights_tab() -> None:
                 import pandas as pd
 
                 df = pd.read_csv(csv_path)
-                st.dataframe(df, use_container_width=True)
+                st.dataframe(df, width="stretch")
             except Exception as e:
                 st.error(f"Could not load {csv_path.name}: {e}")
 
@@ -55,4 +55,4 @@ def render_model_insights_tab() -> None:
         cols = st.columns(2)
         for i, png_path in enumerate(png_files):
             with cols[i % 2]:
-                st.image(str(png_path), caption=png_path.name, use_container_width=True)
+                st.image(str(png_path), caption=png_path.name, width="stretch")
